@@ -1,7 +1,7 @@
 # Nom du compilateur
 CC = gcc
 
-# Options de compilation (ex: -Wall pour warnings, -g pour debug)
+# Options de compilation
 CFLAGS = -Wall
 
 # Nom de l'exécutable

@@ -1,0 +1,53 @@
++---------------------------------------------+
+|                 |    DEFAUT    |     MAX    |
+|=============================================|
+| DRONE :         |      3       |     10     |
+|---------------------------------------------|
+| ORDONANCEMENT : |     fsf      |      /     |
+|---------------------------------------------|
+| COLIS :         |  9 (012345)  |     50     |
+|---------------------------------------------|
+| CAPACITE :      |      3       |     10     |
+|---------------------------------------------|
+| QUANTUM :       |      1       |     10     |
++---------------------------------------------+
+
+
+void afficherDrone(int num)
+void afficherColis(int num)
+void chargement(int liste_zone[], int taille_liste_zone, int quantum, int nbr_drones, structure_drone* drone_tab) 
+void* gestion_drone(void* argument) 
+void lancement(int quantum, int capacite, int nbr_drones, int liste_zone[], int taille_liste_zone, structure_drone* drone_tab, char* chaine_ordonancement) 
+void afficherAide()
+void verifArguments(int argc, char *argv[], int* quantum, int* capacite, int* nbr_drones, char** chaine_ordonancement, int* liste_zone, int* taille_liste_zone) 
+
+
+     ___
+(x)--\  \--(x)
+ ⊥    \D1\  ⊥
+  (x)--\  \--(x)
+   ⊥  | °0°    ⊥
+      |
+     /|\
+     \ /  
+    |ˉˉˉˉ|
+    | Z1 |
+    |ˍˍˍˍ|
+    |ˉˉˉˉ|
+    | Z2 |
+    |ˍˍˍˍ|
+
+
+./exe -c 5
+./exe -rr 3
+./exe -p 502314502314 -c 5
+./exe -d sfsfs
+
+5 drones, capacité max de 4, quantum 2 :
+./exe -d sffsf -c 4 -rr 2 -p 4312051230                
+
+Cas d'erreur :
+./exe -p 502314502314
+./exe -d sfsfsfsfsfsf
+./exe -p 502837
+

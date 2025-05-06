@@ -8,7 +8,7 @@ CFLAGS = -Wall
 EXEC = exe
 
 # Fichiers sources et objets
-SRCS = main.c
+SRCS = main.c affichage.c
 OBJS = $(SRCS:.c=.o)
 
 # Règle par défaut

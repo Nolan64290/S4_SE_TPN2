@@ -6,6 +6,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <pthread.h>
+#include <ctype.h> 
 
 // Defines par défaut
 #define DEFAULT_ORD "fsf"
@@ -26,16 +27,26 @@ typedef struct {
     int num;
 } colis;
 
+//Structure zone
+typedef struct{
+    int zone_actuelle;
+    int zone_depart;
+    int zone_destination; 
+} structure_zone;
+
 // Structure drone
 typedef struct {
     int numero;
     int capacite;
     char* ordonancement;
-    int charge[MAX_CAPACITE];
+    int* charge[MAX_CAPACITE];
+    int cout[MAX_CAPACITE];
     int charge_actuelle;
     int nbr_drones;
+    structure_zone destination;
 } structure_drone;
 
+// Structures sémaphores
 typedef struct {
     int drone_actif;
     pthread_mutex_t mutex;
@@ -51,15 +62,12 @@ typedef struct{
     int stock_colis; 
 } structure_entrepot;
 
-typedef struct{
-    int numero;
-} structure_zone;
 
 //=================================================================================================
 // Fonctions du programme :
 //=================================================================================================
 
-// Fonction pour afficher un drone
+// Fonction affichage des drones
 void afficherDrone(int num){
     printf("\n\033[1;90m     ___  \n");
     printf("(\033[1;37mx\033[1;90m)--\\  \\--(\033[1;37mx\033[1;90m)\n");
@@ -70,12 +78,43 @@ void afficherDrone(int num){
     printf("     /|\\\n");
     printf("     \\ /\033[0m\n");
 }
-// Fonction pour afficher un colis
+void afficherDrone_charge(int num, int num2){
+    printf("\n\033[1;90m           ___  \n");
+    printf("___   (\033[1;37mx\033[1;90m)--\\  \\--(\033[1;37mx\033[1;90m)\n");
+    printf(" __ _  ⊥    \\\033[1;37mD%d\033[1;90m\\  ⊥\n", num);
+    printf("        (\033[1;37mx\033[1;90m)--\\  \\--(\033[1;37mx\033[1;90m)\n");
+    printf("         ⊥  / \033[1;31m°\033[1;90m0\033[1;31m°\033[1;90m   ⊥ \n");
+    printf("           /\n");
+    printf("         /|\\\n");
+    printf("  ___ \033[1;33m |\033[1;90m\\\033[1;33mˉˉˉ\033[1;90m/\033[1;33mˉ|\n");
+    printf("    \033[1;90m _\033[1;33m |  \033[1;37mZ%d \033[1;33m |\n", num2);
+    printf("       |ˍˍˍˍˍˍ|\033[0m\n\n");
+}
+// Fonction affichage des colis
 void afficherColis(int num){
     //printf("/ˉˉˉˉˉˉ/|\n");
     printf("   \033[1;33m |ˉˉˉˉ|\n");
     printf("    | \033[1;37mZ%d\033[1;33m |\n", num);
     printf("    |ˍˍˍˍ|\033[0m\n");
+}
+void afficherColis_Cote(structure_drone* drone, int nb_colis) {
+    printf("   ");
+    for (int i = 0; i < nb_colis; i++) {
+        printf("\033[1;33m|ˉˉˉˉˉˉ| ");
+    }
+    printf("\n");
+
+    printf("   ");
+    for (int i = 0; i < nb_colis; i++) {
+        printf("\033[1;33m| \033[1;37m Z%d  \033[1;33m| ", *drone->charge[i]);
+    }
+    printf("\n");
+
+    printf("   ");
+    for (int i = 0; i < nb_colis; i++) {
+        printf("|ˍˍˍˍˍˍ| ");
+    }
+    printf("\033[0m\n");
 }
 
 // Round robin 
@@ -88,7 +127,7 @@ void chargement(int liste_zone[], int taille_liste_zone, int quantum, int nbr_dr
 
         while (cpt_quantum < quantum && zone < taille_liste_zone) {
             if (drone_tab[i].charge_actuelle < drone_tab[i].capacite) {
-                drone_tab[i].charge[drone_tab[i].charge_actuelle] = liste_zone[zone];
+                drone_tab[i].charge[drone_tab[i].charge_actuelle] = &liste_zone[zone];
                 drone_tab[i].charge_actuelle++;
                 zone++;
                 cpt_quantum++;
@@ -100,6 +139,62 @@ void chargement(int liste_zone[], int taille_liste_zone, int quantum, int nbr_dr
     }
 }
 
+void calculer_couts(int trajet_zone[6][6], structure_drone* drone) {
+    for (int i = 0; i < drone->charge_actuelle; i++) {
+        int* colis_zone = drone->charge[i];
+        if (colis_zone) {
+            int destination = *colis_zone;
+            int depart = drone->destination.zone_actuelle;
+            drone->cout[i] = trajet_zone[depart][destination];
+        }
+    }
+}
+
+int selection_destination_fcfs(structure_drone* drone) {
+    if (drone->charge_actuelle > 0 && drone->charge[0]) {
+        return *drone->charge[0];
+    }
+    return -1;
+}
+
+int selection_destination_sjf(structure_drone* drone) {
+    int min = 9999;
+    int index_min = -1;
+    for (int i = 0; i < drone->charge_actuelle; i++) {
+        if (drone->charge[i] && drone->cout[i] < min) {
+            min = drone->cout[i];
+            index_min = i;
+        }
+    }
+    if (index_min != -1) {
+        return *drone->charge[index_min];
+    }
+
+
+    return -1;
+}
+
+//Livraison 
+void selection_livraison(int trajet_zone[6][6], int nbr_drones, structure_drone* drone_tab) {
+    for (int i = 0; i < nbr_drones; i++) {
+        calculer_couts(trajet_zone, &drone_tab[i]);
+
+        int destination = -1;
+
+        if (strcmp(drone_tab[i].ordonancement, "FCFS") == 0) {
+            destination = selection_destination_fcfs(&drone_tab[i]);
+        } else if (strcmp(drone_tab[i].ordonancement, "SJF") == 0) {
+            destination = selection_destination_sjf(&drone_tab[i]);
+        }
+
+        if (destination != -1) {
+            drone_tab[i].destination.zone_destination = destination;
+            printf("Drone D%d ira en zone Z%d\n", drone_tab[i].numero, destination);
+        } else {
+            printf("Drone D%d : erreur de destination\n", drone_tab[i].numero);
+        }
+    }
+}
 
 //Fonction thread et gestion
 void* gestion_drone(void* argument) {
@@ -108,6 +203,7 @@ void* gestion_drone(void* argument) {
     synchronisationhro_simple* synchronisation = donnees_actuelles->synchronisationhro_simple;
     int num = drone->numero - 1;
 
+    
     while (1) {
         pthread_mutex_lock(&synchronisation->mutex);
         if (synchronisation->drone_actif == num) {
@@ -120,12 +216,9 @@ void* gestion_drone(void* argument) {
 
     // Affichage du drone et des colis
     afficherDrone(drone->numero);
-    for (int i = 0; i < drone->charge_actuelle; i++) {
-        //printf("| %s ", drone->charge[i]);
-        afficherColis(drone->charge[i]);
-    }
-    printf("\n");
+    afficherColis_Cote(drone, drone->charge_actuelle);
     
+    printf("\n");
     printf("DRONE D%d prêt, charge max = %d. ORD = %s\n", drone->numero, drone->capacite, drone->ordonancement);
 
     //entre en section critique
@@ -136,8 +229,58 @@ void* gestion_drone(void* argument) {
     return NULL;
 }
 
+void* affichage_livraison(void* argument) {
+    donnees_thread_drone* donnees = (donnees_thread_drone*)argument;
+    structure_drone* drone = donnees->drone;
+    synchronisationhro_simple* synchro = donnees->synchronisationhro_simple;
+    int num = drone->numero - 1;
+
+    while (1) {
+        pthread_mutex_lock(&synchro->mutex);
+        if (synchro->drone_actif == num) {
+            pthread_mutex_unlock(&synchro->mutex);
+            break;
+        }
+        pthread_mutex_unlock(&synchro->mutex);
+        usleep(100);
+    }
+
+    // Affichage livraison
+    printf("\nD%d (%s) : Livraison vers Z%d\n", drone->numero, drone->ordonancement, drone->destination.zone_destination);
+    afficherDrone_charge(drone->numero, drone->destination.zone_destination);
+    afficherColis_Cote(drone, drone->charge_actuelle);
+
+
+    pthread_mutex_lock(&synchro->mutex);
+    synchro->drone_actif++;
+    pthread_mutex_unlock(&synchro->mutex);
+
+    return NULL;
+}
+
+void afficher_livraisons(int nbr_drones, structure_drone* drone_tab) {
+    pthread_t threads[nbr_drones];
+    donnees_thread_drone contextes[nbr_drones];
+    synchronisationhro_simple synchro;
+
+    synchro.drone_actif = 0;
+    pthread_mutex_init(&synchro.mutex, NULL);
+
+    for (int i = 0; i < nbr_drones; i++) {
+        contextes[i].drone = &drone_tab[i];
+        contextes[i].synchronisationhro_simple = &synchro;
+        pthread_create(&threads[i], NULL, affichage_livraison, &contextes[i]);
+    }
+
+    for (int i = 0; i < nbr_drones; i++) {
+        pthread_join(threads[i], NULL);
+    }
+
+    pthread_mutex_destroy(&synchro.mutex);
+}
+
 //Lancement dronne
-void lancement(int quantum, int capacite, int nbr_drones, int liste_zone[], int taille_liste_zone, structure_drone* drone_tab, char* chaine_ordonancement) {
+void lancement(int quantum, int capacite, int nbr_drones, int liste_zone[], int taille_liste_zone, structure_drone* drone_tab, char* chaine_ordonancement, int trajet_zone[6][6]) {
     pthread_t threads[nbr_drones];
     synchronisationhro_simple synchronisation;
     donnees_thread_drone contexte[nbr_drones];
@@ -150,6 +293,7 @@ void lancement(int quantum, int capacite, int nbr_drones, int liste_zone[], int 
         drone_tab[i].numero = i + 1;
         drone_tab[i].capacite = capacite;
         drone_tab[i].charge_actuelle = 0;
+        drone_tab[i].destination.zone_depart = 0;
         drone_tab[i].nbr_drones = nbr_drones;
         switch (chaine_ordonancement[i]) {
             case 's':   drone_tab[i].ordonancement = "SJF";
@@ -173,6 +317,7 @@ void lancement(int quantum, int capacite, int nbr_drones, int liste_zone[], int 
 
     // Chargement des colis
     chargement(liste_zone, taille_liste_zone, quantum, nbr_drones, drone_tab);
+    selection_livraison(trajet_zone, nbr_drones, drone_tab);
 
     for (int i = 0; i < nbr_drones; i++) {
         contexte[i].drone = &drone_tab[i];
@@ -279,6 +424,14 @@ int main(int argc, char *argv[]){
     char* chaine_ordonancement = DEFAULT_ORD;
     int liste_zone[MAX_COLIS] = {0, 1, 2, 3, 4, 5};
     int taille_liste_zone = 6;
+    int trajet_zones[6][6] = {
+        {0, 1, 1, 1, 2, 3},
+        {1, 0, 1, 2, 1, 2},
+        {1, 1, 0, 1, 1, 2},
+        {1, 2, 1, 0, 1, 2},
+        {2, 1, 1, 1, 0, 1},
+        {3, 2, 2, 2, 1, 0},
+    };
     
     structure_drone* drone_tab = malloc(sizeof(structure_drone) * MAX_DRONE);
 
@@ -286,7 +439,9 @@ int main(int argc, char *argv[]){
     
     printf("\n\033[1;32m =================================================\n | Gestionnaire d'un systeme de drones autonomes |\n =================================================\033[0m\n\n");
     
-    lancement(quantum, capacite, nbr_drones, liste_zone, taille_liste_zone, drone_tab, chaine_ordonancement);
+    lancement(quantum, capacite, nbr_drones, liste_zone, taille_liste_zone, drone_tab, chaine_ordonancement, trajet_zones);
+    printf("\n\n ================================================= LIVRAISON  =================================================\n\n");
+    afficher_livraisons(nbr_drones, drone_tab);
     free(drone_tab);
 
     return 0;

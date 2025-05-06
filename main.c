@@ -55,6 +55,7 @@ typedef struct {
 typedef struct {
     structure_drone* drone;
     synchronisationhro_simple* synchronisationhro_simple;
+    int (*trajet_zone)[6];
 } donnees_thread_drone;
 
 typedef struct{
@@ -196,6 +197,29 @@ void selection_livraison(int trajet_zone[6][6], int nbr_drones, structure_drone*
     }
 }
 
+void mise_a_jour_charge(structure_drone* drone) {
+    int index_colis = -1;
+    
+    for (int i = 0; i < drone->charge_actuelle; i++) {
+        if (drone->charge[i] && *drone->charge[i] == drone->destination.zone_destination){
+            index_colis = i;
+            break;
+        }
+    }
+    if (index_colis != -1) {
+        for (int i = index_colis; i < drone->charge_actuelle - 1; i++) {
+            drone->charge[i] = drone->charge[i + 1];
+            drone->cout[i] = drone->cout[i + 1];
+        }
+        drone->charge[drone->charge_actuelle - 1] = NULL;
+        drone->cout[drone->charge_actuelle - 1] = 0;
+        drone->charge_actuelle--;
+
+    } else {
+        printf("Drone D%d : Erreur, colis pour Z%d non trouvé !\n", drone->numero, drone->destination.zone_destination);
+    }
+}
+
 //Fonction thread et gestion
 void* gestion_drone(void* argument) {
     donnees_thread_drone* donnees_actuelles = (donnees_thread_drone*)argument;
@@ -245,12 +269,30 @@ void* affichage_livraison(void* argument) {
         usleep(100);
     }
 
-    // Affichage livraison
-    printf("\nD%d (%s) : Livraison vers Z%d\n", drone->numero, drone->ordonancement, drone->destination.zone_destination);
-    afficherDrone_charge(drone->numero, drone->destination.zone_destination);
-    afficherColis_Cote(drone, drone->charge_actuelle);
+    // Tant qu'il reste des colis
+    while (drone->charge_actuelle > 0) {
 
+        // Livraison en cours
+        printf("\nD%d (%s) : Livraison vers Z%d\n", drone->numero, drone->ordonancement, drone->destination.zone_destination);
+        afficherDrone_charge(drone->numero, drone->destination.zone_destination);
+        afficherColis_Cote(drone, drone->charge_actuelle);
+        mise_a_jour_charge(drone); // Supprime le colis livré
 
+        if (drone->charge_actuelle > 0) {
+            calculer_couts(donnees->trajet_zone, drone);
+            if (strcmp(drone->ordonancement, "FCFS") == 0) {
+                drone->destination.zone_destination = selection_destination_fcfs(drone);
+            } else if (strcmp(drone->ordonancement, "SJF") == 0) {
+                drone->destination.zone_destination = selection_destination_sjf(drone);
+            }
+            sleep(1);
+        }
+    }
+
+    // Fin de livraison
+    printf("\nDrone D%d : Tous les colis ont été livrés !\n", drone->numero);
+
+    // Synchronisation : signaler que ce drone a fini
     pthread_mutex_lock(&synchro->mutex);
     synchro->drone_actif++;
     pthread_mutex_unlock(&synchro->mutex);
@@ -258,7 +300,7 @@ void* affichage_livraison(void* argument) {
     return NULL;
 }
 
-void afficher_livraisons(int nbr_drones, structure_drone* drone_tab) {
+void afficher_livraisons(int nbr_drones, structure_drone* drone_tab, int trajet_zone[6][6]){
     pthread_t threads[nbr_drones];
     donnees_thread_drone contextes[nbr_drones];
     synchronisationhro_simple synchro;
@@ -269,6 +311,7 @@ void afficher_livraisons(int nbr_drones, structure_drone* drone_tab) {
     for (int i = 0; i < nbr_drones; i++) {
         contextes[i].drone = &drone_tab[i];
         contextes[i].synchronisationhro_simple = &synchro;
+        contextes[i].trajet_zone = trajet_zone;
         pthread_create(&threads[i], NULL, affichage_livraison, &contextes[i]);
     }
 
@@ -279,7 +322,7 @@ void afficher_livraisons(int nbr_drones, structure_drone* drone_tab) {
     pthread_mutex_destroy(&synchro.mutex);
 }
 
-//Lancement dronne
+//Lancement drone
 void lancement(int quantum, int capacite, int nbr_drones, int liste_zone[], int taille_liste_zone, structure_drone* drone_tab, char* chaine_ordonancement, int trajet_zone[6][6]) {
     pthread_t threads[nbr_drones];
     synchronisationhro_simple synchronisation;
@@ -441,7 +484,7 @@ int main(int argc, char *argv[]){
     
     lancement(quantum, capacite, nbr_drones, liste_zone, taille_liste_zone, drone_tab, chaine_ordonancement, trajet_zones);
     printf("\n\n ================================================= LIVRAISON  =================================================\n\n");
-    afficher_livraisons(nbr_drones, drone_tab);
+    afficher_livraisons(nbr_drones, drone_tab, trajet_zones);
     free(drone_tab);
 
     return 0;

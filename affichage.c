@@ -115,6 +115,8 @@ void* affichage_livraison(void* argument) {
                 if (i != drone->charge_actuelle - 1) printf("|");
             }
             printf("]\n");
+        } else if (drone->charge_actuelle == 0){
+            printf("D%d (%s) : Retour à l'entrepôt []\n", drone->numero, drone->ordonancement);
         }
         sleep(1);
     }

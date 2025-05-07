@@ -5,16 +5,16 @@
 //=================================================================================================
 
 // Round robin 
-void chargement(int liste_zone[], int taille_liste_zone, int quantum, int nbr_drones, structure_drone* drone_tab) {
+void chargement(int entrepot[], int taille_entrepot, int quantum, int nbr_drones, structure_drone* drone_tab) {
     int zone = 0;
     int i = 0;
 
-    while (zone < taille_liste_zone) {
+    while (zone < taille_entrepot) {
         int cpt_quantum = 0;
 
-        while (cpt_quantum < quantum && zone < taille_liste_zone) {
+        while (cpt_quantum < quantum && zone < taille_entrepot) {
             if (drone_tab[i].charge_actuelle < drone_tab[i].capacite) {
-                drone_tab[i].charge[drone_tab[i].charge_actuelle] = &liste_zone[zone];
+                drone_tab[i].charge[drone_tab[i].charge_actuelle] = &entrepot[zone];
                 drone_tab[i].charge_actuelle++;
                 zone++;
                 cpt_quantum++;
@@ -140,7 +140,7 @@ void* gestion_drone(void* argument) {
 }
 
 //Lancement drone
-void lancement(int quantum, int capacite, int nbr_drones, int liste_zone[], int taille_liste_zone, structure_drone* drone_tab, char* chaine_ordonancement, int trajet_zone[6][6]) {
+void lancement(int quantum, int capacite, int nbr_drones, int entrepot[], int taille_entrepot, structure_drone* drone_tab, char* chaine_ordonancement, int trajet_zone[6][6]) {
     pthread_t threads[nbr_drones];
     synchronisationhro_simple synchronisation;
     donnees_thread_drone contexte[nbr_drones];
@@ -176,7 +176,7 @@ void lancement(int quantum, int capacite, int nbr_drones, int liste_zone[], int 
     printf("Charge max par drone : %d\n", capacite);
 
     // Chargement des colis
-    chargement(liste_zone, taille_liste_zone, quantum, nbr_drones, drone_tab);
+    chargement(entrepot, taille_entrepot, quantum, nbr_drones, drone_tab);
     selection_livraison(trajet_zone, nbr_drones, drone_tab);
 
     for (int i = 0; i < nbr_drones; i++) {
@@ -194,7 +194,7 @@ void lancement(int quantum, int capacite, int nbr_drones, int liste_zone[], int 
 
 
 // Fonction qui gère les options et arguments du programme
-void verifArguments(int argc, char *argv[], int* quantum, int* capacite, int* nbr_drones, char** chaine_ordonancement, int* liste_zone, int* taille_liste_zone) {
+void verifArguments(int argc, char *argv[], int* quantum, int* capacite, int* nbr_drones, char** chaine_ordonancement, int* entrepot, int* taille_entrepot) {
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
             afficherAide();
@@ -236,17 +236,17 @@ void verifArguments(int argc, char *argv[], int* quantum, int* capacite, int* nb
         } else if (strcmp(argv[i], "-p") == 0 || strcmp(argv[i], "--package") == 0) {
             if (i + 1 < argc) {
                 char* paquet = argv[++i];
-                *taille_liste_zone = strlen(paquet);
-                if (*taille_liste_zone > MAX_COLIS) {
+                *taille_entrepot = strlen(paquet);
+                if (*taille_entrepot > MAX_COLIS) {
                     printf("Erreur : trop de colis (max %d).\n", MAX_COLIS);
                     exit(1);
                 }
-                for (int j = 0; j < *taille_liste_zone; j++) {
+                for (int j = 0; j < *taille_entrepot; j++) {
                     if (paquet[j] < '0' || paquet[j] > '5') {
                         printf("Erreur : zone invalide (une valeur doit etre entre 0 et 5).\n");
                             exit(1);
                     }
-                    liste_zone[j] = paquet[j] - '0';
+                    entrepot[j] = paquet[j] - '0';
                 }
             } else {
                 printf("Erreur : -p attend une chaîne de chiffres.\n");
@@ -263,6 +263,8 @@ void verifArguments(int argc, char *argv[], int* quantum, int* capacite, int* nb
 // Programme principal :
 //=================================================================================================
 
+pthread_mutex_t mutex_zones[NBR_ZONES];
+
 int main(int argc, char *argv[]){
 
     // Initialisation
@@ -270,8 +272,9 @@ int main(int argc, char *argv[]){
     int capacite = DEFAULT_CAPACITE;
     int nbr_drones = 3; // Valeur par défaut
     char* chaine_ordonancement = DEFAULT_ORD;
-    int liste_zone[MAX_COLIS] = {0, 1, 2, 3, 4, 5};
-    int taille_liste_zone = 6;
+    int entrepot[MAX_COLIS] = {0, 1, 2, 3, 4, 5};
+    //int entrepot[MAX_COLIS] = {5, 5, 5, 4, 1, 2, 3, 2};
+    int taille_entrepot = 6;
     int trajet_zones[6][6] = {
         {0, 1, 1, 1, 2, 3},
         {1, 0, 1, 2, 1, 2},
@@ -283,12 +286,13 @@ int main(int argc, char *argv[]){
     
     structure_drone* drone_tab = malloc(sizeof(structure_drone) * MAX_DRONE);
 
-    verifArguments(argc, argv, &quantum, &capacite, &nbr_drones, &chaine_ordonancement, liste_zone, &taille_liste_zone);
+    verifArguments(argc, argv, &quantum, &capacite, &nbr_drones, &chaine_ordonancement, entrepot, &taille_entrepot);
     
     printf("\n\033[1;32m =================================================\n | Gestionnaire d'un systeme de drones autonomes |\n =================================================\033[0m\n\n");
     
-    lancement(quantum, capacite, nbr_drones, liste_zone, taille_liste_zone, drone_tab, chaine_ordonancement, trajet_zones);
+    lancement(quantum, capacite, nbr_drones, entrepot, taille_entrepot, drone_tab, chaine_ordonancement, trajet_zones);
     printf("\n\n ================================================= LIVRAISON  =================================================\n\n");
+    afficherDrone_charge(0, 0);
     afficher_livraisons(nbr_drones, drone_tab, trajet_zones);
     free(drone_tab);
 

@@ -22,6 +22,7 @@
 #define MAX_COLIS 50
 #define NBR_ZONES 6
 
+extern pthread_mutex_t mutex_zones[NBR_ZONES];
 
 //=================================================================================================
 // Structures du programme :
@@ -71,15 +72,15 @@ typedef struct{
 //=================================================================================================
 
 // Signatures "main.c"
-void chargement(int liste_zone[], int taille_liste_zone, int quantum, int nbr_drones, structure_drone* drone_tab);
+void chargement(int entrepot[], int taille_entrepot, int quantum, int nbr_drones, structure_drone* drone_tab);
 void calculer_couts(int trajet_zone[6][6], structure_drone* drone);
 int selection_destination_fcfs(structure_drone* drone);
 int selection_destination_sjf(structure_drone* drone);
 void selection_livraison(int trajet_zone[6][6], int nbr_drones, structure_drone* drone_tab);
 void mise_a_jour_charge(structure_drone* drone);
 void* gestion_drone(void* argument);
-void lancement(int quantum, int capacite, int nbr_drones, int liste_zone[], int taille_liste_zone, structure_drone* drone_tab, char* chaine_ordonancement, int trajet_zone[6][6]);
-void verifArguments(int argc, char *argv[], int* quantum, int* capacite, int* nbr_drones, char** chaine_ordonancement, int* liste_zone, int* taille_liste_zone);
+void lancement(int quantum, int capacite, int nbr_drones, int entrepot[], int taille_entrepot, structure_drone* drone_tab, char* chaine_ordonancement, int trajet_zone[6][6]);
+void verifArguments(int argc, char *argv[], int* quantum, int* capacite, int* nbr_drones, char** chaine_ordonancement, int* entrepot, int* taille_entrepot);
 
 
 // Signatures "affichage.c"

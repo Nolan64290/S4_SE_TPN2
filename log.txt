@@ -1,0 +1,14 @@
+D1 (FCFS) : Livraison vers Z5 [D2 (SJF) : Livraison vers Z2 [D3 (FCFS) : Livraison vers Z5 [D4 (FCFS) : Livraison vers Z4 [D2 (SJF) : Atterrissage Z2 [D3 (FCFS) : Atterrissage Z5 [D4 (FCFS) : Atterrissage Z4 [D1 (FCFS) : Attend son tour Z5 [D2 (SJF) : Colis livré en Z2
+D3 (FCFS) : Colis livré en Z5
+D2 (SJF) : Livraison vers Z5 [D3 (FCFS) : Retour à l'entrepôt []
+D4 (FCFS) : Colis livré en Z4
+D4 (FCFS) : Retour à l'entrepôt []
+D1 (FCFS) : Atterrissage Z5 [D3 (FCFS) : tous les colis ont été livrés.
+D2 (SJF) : Attend son tour Z5 [D4 (FCFS) : tous les colis ont été livrés.
+D1 (FCFS) : Colis livré en Z5
+D1 (FCFS) : Livraison vers Z1 [D2 (SJF) : Atterrissage Z5 [D1 (FCFS) : Atterrissage Z1 [D2 (SJF) : Colis livré en Z5
+D2 (SJF) : Retour à l'entrepôt []
+D1 (FCFS) : Colis livré en Z1
+D1 (FCFS) : Retour à l'entrepôt []
+D2 (SJF) : tous les colis ont été livrés.
+D1 (FCFS) : tous les colis ont été livrés.

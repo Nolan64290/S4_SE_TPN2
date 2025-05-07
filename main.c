@@ -24,14 +24,14 @@ int main(int argc, char *argv[]){
         {2, 1, 1, 1, 0, 1},
         {3, 2, 2, 2, 1, 0},
     };
-    int log = 0;
-    
+    FILE *log_file = NULL;
+    int log_active = 0;
     structure_drone* drone_tab = malloc(sizeof(structure_drone) * MAX_DRONE);
-
-    verifArguments(argc, argv, &quantum, &capacite, &nbr_drones, &chaine_ordonancement, entrepot, &taille_entrepot, &log);
     
-    if(log == 1){
-        printf("Ecriture des logs activee\n");
+    verifArguments(argc, argv, &quantum, &capacite, &nbr_drones, &chaine_ordonancement, entrepot, &taille_entrepot, &log_active);
+    
+    if(log_active == 1){
+        log_file = fopen("log.txt", "w");
     }
 
     printf("\n\033[1;32m =================================================\n | Gestionnaire d'un systeme de drones autonomes |\n =================================================\033[0m\n\n");
@@ -41,7 +41,12 @@ int main(int argc, char *argv[]){
     lancement(quantum, capacite, nbr_drones, entrepot, taille_entrepot, drone_tab, chaine_ordonancement, trajet_zones);
     printf("\033[1;31m\n\n=================================================\n\033[1;37m LIVRAISON :\033[1;31m\n=================================================\033[0m");
     afficherDrone_charge(0, 0);
-    afficher_livraisons(nbr_drones, drone_tab, trajet_zones);
+    afficher_livraisons(nbr_drones, drone_tab, trajet_zones, log_active, log_file);
+
+    if(log_active == 1){
+        fclose(log_file);
+        printf("\nLes logs ont été écrit dans \"log.txt\"\n");
+    }
     free(drone_tab);
 
     return 0;

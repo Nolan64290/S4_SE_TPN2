@@ -22,6 +22,8 @@
 #define MAX_COLIS 50
 #define NBR_ZONES 6
 
+#define LOG_FILE "log.txt"
+
 extern pthread_mutex_t mutex_zones[NBR_ZONES];
 
 
@@ -61,12 +63,20 @@ typedef struct {
     structure_drone* drone;
     synchronisationhro_simple* synchronisationhro_simple;
     int (*trajet_zone)[6];
+    // Argument pour gérer les logs
+    FILE *log_file;
+    int log_active;
 } donnees_thread_drone;
 
-typedef struct{
+typedef struct {
     char* listezone[MAX_COLIS];
     int stock_colis; 
 } structure_entrepot;
+
+typedef struct {
+    FILE *log_file;
+    int log_active;
+} structure_file;
 
 //=================================================================================================
 // Signatures des fonctions :
@@ -91,7 +101,7 @@ void afficherDrone_charge(int num, int num2);
 void afficherColis(int num);
 void afficherColis_Cote(structure_drone* drone, int nb_colis);
 void* affichage_livraison(void* argument);
-void afficher_livraisons(int nbr_drones, structure_drone* drone_tab, int trajet_zone[6][6]);
+void afficher_livraisons(int nbr_drones, structure_drone* drone_tab, int trajet_zone[6][6], int log_active, FILE *log_file);
 
 
 #endif

@@ -89,6 +89,9 @@ void* affichage_livraison(void* argument) {
         afficherColis_Cote(drone, drone->charge_actuelle);
         mise_a_jour_charge(drone); // Supprime le colis livré
 
+        // Annonce : colis livré
+        printf("\nColis livré en zone Z%d\n", drone->destination.zone_destination);
+
         if (drone->charge_actuelle > 0) {
             calculer_couts(donnees->trajet_zone, drone);
             if (strcmp(drone->ordonancement, "FCFS") == 0) {
@@ -97,11 +100,12 @@ void* affichage_livraison(void* argument) {
                 drone->destination.zone_destination = selection_destination_sjf(drone);
             }
             sleep(1);
+            printf("Prochaine Livraison vers zone Z%d\n", drone->destination.zone_destination);
         }
     }
 
     // Fin de livraison
-    printf("\nDrone D%d : Tous les colis ont été livrés !\n", drone->numero);
+    printf("Drone D%d : Tous les colis ont été livrés !\n", drone->numero);
 
     // Synchronisation : signaler que ce drone a fini
     pthread_mutex_lock(&synchro->mutex);

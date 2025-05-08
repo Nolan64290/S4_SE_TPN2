@@ -24,4 +24,4 @@ $(EXEC): $(OBJS)
 
 # Nettoyage des fichiers
 clean:
-	rm -f *.o $(EXEC)
+	rm -f *.o $(EXEC) *.txt

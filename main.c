@@ -36,25 +36,27 @@ int main(int argc, char *argv[]){
 
     printf("\n\033[1;32m =================================================\n | Gestionnaire d'un systeme de drones autonomes |\n =================================================\033[0m\n\n");
     
-    // LOG :
+    // LOG =============================================
     if(log_active && log_file){
         fprintf(log_file, "\n=================================================\n INITIALISATION :\n=================================================\n");
     }
+    // LOG =============================================
     printf("\033[1;31m\n=================================================\n\033[1;37m INITIALISATION :\033[1;31m\n=================================================\033[0m\n");
     
     lancement(quantum, capacite, nbr_drones, entrepot, taille_entrepot, drone_tab, chaine_ordonancement, trajet_zones, log_active, log_file);
     
-    // LOG :
+    // LOG =============================================
     if(log_active && log_file){
         fprintf(log_file, "\n\n=================================================\n LIVRAISON :\n=================================================");
     }
+    // LOG =============================================
     printf("\033[1;31m\n\n=================================================\n\033[1;37m LIVRAISON :\033[1;31m\n=================================================\033[0m");
-    afficherDrone_charge(0, 0, log_active, log_file);
-    afficher_livraisons(nbr_drones, drone_tab, trajet_zones, log_active, log_file);
+    afficherDroneCharge(0, 0, log_active, log_file);
+    afficherLivraisons(nbr_drones, drone_tab, trajet_zones, log_active, log_file);
 
     if(log_active == 1){
         fclose(log_file);
-        printf("\nLes logs ont été écrit dans \"log.txt\"\n");
+        printf("\033[1;32m\n Les logs ont été écrits dans \"log.txt\"\n\n\033[0m");
     }
     free(drone_tab);
 

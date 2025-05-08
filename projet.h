@@ -84,12 +84,12 @@ typedef struct {
 
 // Signatures "fonctions.c"
 void chargement(int entrepot[], int taille_entrepot, int quantum, int nbr_drones, structure_drone* drone_tab);
-void calculer_couts(int trajet_zone[6][6], structure_drone* drone);
-int selection_destination_fcfs(structure_drone* drone);
-int selection_destination_sjf(structure_drone* drone);
-void selection_livraison(int trajet_zone[6][6], int nbr_drones, structure_drone* drone_tab, int log_active, FILE *log_file);
-void mise_a_jour_charge(structure_drone* drone, int log_active, FILE *log_file);
-void* gestion_drone(void* argument);
+void calculerCouts(int trajet_zone[6][6], structure_drone* drone);
+int selectionDestinationFCFS(structure_drone* drone);
+int selectionDestinationSJF(structure_drone* drone);
+void selectionLivraison(int trajet_zone[6][6], int nbr_drones, structure_drone* drone_tab, int log_active, FILE *log_file);
+void miseAJourCharge(structure_drone* drone, int log_active, FILE *log_file);
+void* gestionDrone(void* argument);
 void lancement(int quantum, int capacite, int nbr_drones, int entrepot[], int taille_entrepot, structure_drone* drone_tab, char* chaine_ordonancement, int trajet_zone[6][6], int log_active, FILE *log_file);
 void verifArguments(int argc, char *argv[], int* quantum, int* capacite, int* nbr_drones, char** chaine_ordonancement, int* entrepot, int* taille_entrepot, int *log);
 
@@ -97,11 +97,11 @@ void verifArguments(int argc, char *argv[], int* quantum, int* capacite, int* nb
 // Signatures "affichage.c"
 void afficherAide();
 void afficherDrone(int num, int log_active, FILE *log_file);
-void afficherDrone_charge(int num, int num2, int log_active, FILE *log_file);
+void afficherDroneCharge(int num, int num2, int log_active, FILE *log_file);
 void afficherColis(int num);
-void afficherColis_Cote(structure_drone* drone, int nb_colis, int log_active, FILE *log_file);
-void* affichage_livraison(void* argument);
-void afficher_livraisons(int nbr_drones, structure_drone* drone_tab, int trajet_zone[6][6], int log_active, FILE *log_file);
+void afficherColisCote(structure_drone* drone, int nb_colis, int log_active, FILE *log_file);
+void* affichageLivraison(void* argument);
+void afficherLivraisons(int nbr_drones, structure_drone* drone_tab, int trajet_zone[6][6], int log_active, FILE *log_file);
 
 
 #endif

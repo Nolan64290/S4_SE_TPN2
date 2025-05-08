@@ -37,7 +37,7 @@ void afficherDrone(int num, int log_active, FILE *log_file){
     }
     // LOG =============================================
 }
-void afficherDrone_charge(int num, int num2, int log_active, FILE *log_file){
+void afficherDroneCharge(int num, int num2, int log_active, FILE *log_file){
     printf("\n\033[1;90m           ___  \n");
     printf("___   (\033[1;37mx\033[1;90m)--\\  \\--(\033[1;37mx\033[1;90m)\n");
     printf(" __ _  ⊥    \\\033[1;37m  \033[1;90m\\  ⊥\n");
@@ -70,7 +70,7 @@ void afficherColis(int num){
     printf("    | \033[1;37mZ%d\033[1;33m |\n", num);
     printf("    |ˍˍˍˍ|\033[0m\n");
 }
-void afficherColis_Cote(structure_drone* drone, int nb_colis, int log_active, FILE *log_file) {
+void afficherColisCote(structure_drone* drone, int nb_colis, int log_active, FILE *log_file) {
     printf("   ");
     for (int i = 0; i < nb_colis; i++) {
         printf("\033[1;33m|ˉˉˉˉˉˉ| ");
@@ -111,7 +111,7 @@ void afficherColis_Cote(structure_drone* drone, int nb_colis, int log_active, FI
     // LOG =============================================
 }
 
-void* affichage_livraison(void* argument) {
+void* affichageLivraison(void* argument) {
     donnees_thread_drone* donnees = (donnees_thread_drone*)argument;    
     structure_drone* drone = donnees->drone;
     int (*trajet_zone)[6] = donnees->trajet_zone;
@@ -124,29 +124,33 @@ void* affichage_livraison(void* argument) {
 
         while (pthread_mutex_trylock(&mutex_zones[zone]) != 0) {
             if (!deja_affiche) {
-                // LOG
+                // LOG =============================================
                 if(log_active && log_file){
                     fprintf(log_file, "D%d (%s) : Attend son tour Z%d [", drone->numero, drone->ordonancement, zone);
                 }
+                // LOG =============================================
                 printf("D%d (%s) : Attend son tour Z%d [", drone->numero, drone->ordonancement, zone);
                 for (int i = 0; i < drone->charge_actuelle; i++) {
-                    // LOG
+                    // LOG =============================================
                     if(log_active && log_file){
                         fprintf(log_file, "%d", *drone->charge[i]);
                     }
+                    // LOG =============================================
                     printf("%d", *drone->charge[i]);
                     if (i != drone->charge_actuelle - 1){
-                        // LOG
+                        // LOG =============================================
                         if(log_active && log_file){
                             fprintf(log_file, "|");
                         }
+                        // LOG =============================================
                         printf("|");
                     }
                 }
-                // LOG
+                // LOG =============================================
                 if(log_active && log_file){
                     fprintf(log_file, "]\n");
                 }
+                // LOG =============================================
                 printf("]\n");
                 deja_affiche = 1;
             }
@@ -154,10 +158,11 @@ void* affichage_livraison(void* argument) {
         }
 
         // Drone a accès à la zone
-        // LOG :
+        // LOG =============================================
         if(log_active && log_file){
             fprintf(log_file, "D%d (%s) : Atterrissage Z%d [", drone->numero, drone->ordonancement, zone);
         }
+        // LOG =============================================
         printf("D%d (%s) : Atterrissage Z%d [", drone->numero, drone->ordonancement, zone);
         for (int i = 0; i < drone->charge_actuelle; i++) {
             // LOG :
@@ -167,35 +172,38 @@ void* affichage_livraison(void* argument) {
             printf("Z%d", *drone->charge[i]);
             if (i != drone->charge_actuelle - 1) printf("|");
         }
-        // LOG
+        // LOG =============================================
         if(log_active && log_file){
             fprintf(log_file, "]\n");
         }
+        // LOG =============================================
         printf("]\n");
         sleep(2);
 
         // Livraison du colis
-        // LOG :
+        // LOG =============================================
         if(log_active && log_file){
             fprintf(log_file, "D%d (%s) : Colis livré en Z%d\n", drone->numero, drone->ordonancement, zone);
         }
+        // LOG =============================================
         printf("D%d (%s) : Colis livré en Z%d\n", drone->numero, drone->ordonancement, zone);
-        mise_a_jour_charge(drone, log_active, log_file);
+        miseAJourCharge(drone, log_active, log_file);
 
         pthread_mutex_unlock(&mutex_zones[zone]);
 
         // Prochaine livraison si encore des colis
         if (drone->charge_actuelle > 0) {
-            calculer_couts(trajet_zone, drone);
+            calculerCouts(trajet_zone, drone);
             if (strcmp(drone->ordonancement, "FCFS") == 0) {
-                drone->destination.zone_destination = selection_destination_fcfs(drone);
+                drone->destination.zone_destination = selectionDestinationFCFS(drone);
             } else if (strcmp(drone->ordonancement, "SJF") == 0) {
-                drone->destination.zone_destination = selection_destination_sjf(drone);
+                drone->destination.zone_destination = selectionDestinationSJF(drone);
             }
-            // LOG :
+            // LOG =============================================
             if(log_active && log_file){
                 fprintf(log_file, "D%d (%s) : Livraison vers Z%d [", drone->numero, drone->ordonancement, drone->destination.zone_destination);
             }
+            // LOG =============================================
             printf("D%d (%s) : Livraison vers Z%d [", drone->numero, drone->ordonancement, drone->destination.zone_destination);
             for (int i = 0; i < drone->charge_actuelle; i++) {
                 // LOG :
@@ -205,49 +213,53 @@ void* affichage_livraison(void* argument) {
                 printf("Z%d", *drone->charge[i]);
                 if (i != drone->charge_actuelle - 1) printf("|");
             }
-            // LOG :
+            // LOG =============================================
             if(log_active && log_file){
                 fprintf(log_file, "]\n");
             }
+            // LOG =============================================
             printf("]\n");
         } else if (drone->charge_actuelle == 0){
-            // LOG :
+            // LOG =============================================
             if(log_active && log_file){
                 fprintf(log_file, "D%d (%s) : Retour à l'entrepôt []\n", drone->numero, drone->ordonancement);
             }
+            // LOG =============================================
             printf("D%d (%s) : Retour à l'entrepôt []\n", drone->numero, drone->ordonancement);
         }
         sleep(1);
     }
 
-    // LOG :
+    // LOG =============================================
     if(log_active && log_file){
         fprintf(log_file, "D%d (%s) : tous les colis ont été livrés.\n", drone->numero, drone->ordonancement);
     }
+    // LOG =============================================
     printf("D%d (%s) : tous les colis ont été livrés.\n", drone->numero, drone->ordonancement);
     return NULL;
 }
 
-void afficher_livraisons(int nbr_drones, structure_drone* drone_tab, int trajet_zones[6][6], int log_active, FILE *log_file) {
+void afficherLivraisons(int nbr_drones, structure_drone* drone_tab, int trajet_zones[6][6], int log_active, FILE *log_file) {
     pthread_t threads[nbr_drones];
     donnees_thread_drone donnees[nbr_drones];
 
     // Calcule  première destination et affiche
     for (int i = 0; i < nbr_drones; i++) {
         structure_drone* d = &drone_tab[i];
-        calculer_couts(trajet_zones, d);
+        calculerCouts(trajet_zones, d);
 
         if (strcmp(d->ordonancement, "FCFS") == 0) {
-            d->destination.zone_destination = selection_destination_fcfs(d);
+            d->destination.zone_destination = selectionDestinationFCFS(d);
         } else if (strcmp(d->ordonancement, "SJF") == 0) {
-            d->destination.zone_destination = selection_destination_sjf(d);
+            d->destination.zone_destination = selectionDestinationSJF(d);
         }
 
         int z = d->destination.zone_destination;
-        // LOG :
+        // LOG =============================================
         if(log_active && log_file){
             fprintf(log_file, "D%d (%s) : Livraison vers Z%d [", d->numero, d->ordonancement, z);
         }
+        // LOG =============================================
         printf("D%d (%s) : Livraison vers Z%d [", d->numero, d->ordonancement, z);
         for (int j = 0; j < d->charge_actuelle; j++) {
             // LOG :
@@ -257,10 +269,11 @@ void afficher_livraisons(int nbr_drones, structure_drone* drone_tab, int trajet_
             printf("Z%d", *d->charge[j]);
             if (j != d->charge_actuelle - 1) printf("|");
         }
-        // LOG :
+        // LOG =============================================
         if(log_active && log_file){
             fprintf(log_file, "]\n");
         }
+        // LOG =============================================
         printf("]\n");
     }
 
@@ -270,7 +283,7 @@ void afficher_livraisons(int nbr_drones, structure_drone* drone_tab, int trajet_
         donnees[i].trajet_zone = trajet_zones;
         donnees[i].log_file = log_file;
         donnees[i].log_active = log_active;
-        pthread_create(&threads[i], NULL, affichage_livraison, &donnees[i]);
+        pthread_create(&threads[i], NULL, affichageLivraison, &donnees[i]);
     }
 
     for (int i = 0; i < nbr_drones; i++) {

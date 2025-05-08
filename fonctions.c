@@ -58,7 +58,7 @@ int selection_destination_sjf(structure_drone* drone) {
 }
 
 //Livraison 
-void selection_livraison(int trajet_zone[6][6], int nbr_drones, structure_drone* drone_tab) {
+void selection_livraison(int trajet_zone[6][6], int nbr_drones, structure_drone* drone_tab, int log_active, FILE *log_file) {
     for (int i = 0; i < nbr_drones; i++) {
         calculer_couts(trajet_zone, &drone_tab[i]);
 
@@ -72,14 +72,22 @@ void selection_livraison(int trajet_zone[6][6], int nbr_drones, structure_drone*
 
         if (destination != -1) {
             drone_tab[i].destination.zone_destination = destination;
+            // LOG :
+            if(log_active && log_file){
+                fprintf(log_file, "Drone D%d ira en zone Z%d\n", drone_tab[i].numero, destination);
+            }
             printf("Drone D%d ira en zone Z%d\n", drone_tab[i].numero, destination);
         } else {
+            // LOG :
+            if(log_active && log_file){
+                fprintf(log_file, "Drone D%d : erreur de destination\n", drone_tab[i].numero);
+            }
             printf("Drone D%d : erreur de destination\n", drone_tab[i].numero);
         }
     }
 }
 
-void mise_a_jour_charge(structure_drone* drone) {
+void mise_a_jour_charge(structure_drone* drone, int log_active, FILE *log_file) {
     int index_colis = -1;
     
     for (int i = 0; i < drone->charge_actuelle; i++) {
@@ -98,6 +106,10 @@ void mise_a_jour_charge(structure_drone* drone) {
         drone->charge_actuelle--;
 
     } else {
+        // LOG :
+        if(log_active && log_file){
+            fprintf(log_file, "Drone D%d : Erreur, colis pour Z%d non trouvé !\n", drone->numero, drone->destination.zone_destination);
+        }
         printf("Drone D%d : Erreur, colis pour Z%d non trouvé !\n", drone->numero, drone->destination.zone_destination);
     }
 }
@@ -108,6 +120,8 @@ void* gestion_drone(void* argument) {
     structure_drone* drone = donnees_actuelles->drone;
     synchronisationhro_simple* synchronisation = donnees_actuelles->synchronisationhro_simple;
     int num = drone->numero - 1;
+    FILE *log_file = donnees_actuelles->log_file;
+    int log_active = donnees_actuelles->log_active;
 
     
     while (1) {
@@ -121,11 +135,14 @@ void* gestion_drone(void* argument) {
     }
 
     // Affichage du drone et des colis
-    afficherDrone(drone->numero);
-    afficherColis_Cote(drone, drone->charge_actuelle);
+    afficherDrone(drone->numero, log_active, log_file);
+    afficherColis_Cote(drone, drone->charge_actuelle, log_active, log_file);
     
-    printf("\n");
-    printf("DRONE D%d prêt, charge max = %d. ORD = %s\n", drone->numero, drone->capacite, drone->ordonancement);
+    // LOG :
+    if(log_active && log_file){
+        fprintf(log_file, "\nDRONE D%d prêt, charge max = %d. ORD = %s\n", drone->numero, drone->capacite, drone->ordonancement);
+    }
+    printf("\nDRONE D%d prêt, charge max = %d. ORD = %s\n", drone->numero, drone->capacite, drone->ordonancement);
 
     //entre en section critique
     pthread_mutex_lock(&synchronisation->mutex);
@@ -136,7 +153,7 @@ void* gestion_drone(void* argument) {
 }
 
 //Lancement drone
-void lancement(int quantum, int capacite, int nbr_drones, int entrepot[], int taille_entrepot, structure_drone* drone_tab, char* chaine_ordonancement, int trajet_zone[6][6]) {
+void lancement(int quantum, int capacite, int nbr_drones, int entrepot[], int taille_entrepot, structure_drone* drone_tab, char* chaine_ordonancement, int trajet_zone[6][6], int log_active, FILE *log_file){
     pthread_t threads[nbr_drones];
     synchronisationhro_simple synchronisation;
     donnees_thread_drone contexte[nbr_drones];
@@ -166,17 +183,27 @@ void lancement(int quantum, int capacite, int nbr_drones, int entrepot[], int ta
 
     // Affichage de l'ordonancement des drones
     for(int i=0; i<nbr_drones; i++){
+        // LOG :
+        if(log_active && log_file){
+            fprintf(log_file, "D%d : %s\n", drone_tab[i].numero, drone_tab[i].ordonancement);
+        }
         printf("D%d : %s\n", drone_tab[i].numero, drone_tab[i].ordonancement);
+    }
+    // LOG :
+    if(log_active && log_file){
+        fprintf(log_file, "Charge max par drone : %d\n", capacite);
     }
     printf("Charge max par drone : %d\n", capacite);
 
     // Chargement des colis
     chargement(entrepot, taille_entrepot, quantum, nbr_drones, drone_tab);
-    selection_livraison(trajet_zone, nbr_drones, drone_tab);
+    selection_livraison(trajet_zone, nbr_drones, drone_tab, log_active, log_file);
 
     for (int i = 0; i < nbr_drones; i++) {
         contexte[i].drone = &drone_tab[i];
         contexte[i].synchronisationhro_simple = &synchronisation;
+        contexte[i].log_file = log_file;
+        contexte[i].log_active = log_active;
         pthread_create(&threads[i], NULL, gestion_drone, &contexte[i]);
     }
 

@@ -15,7 +15,7 @@ void afficherAide(){
 
 
 // Fonction affichage des drones
-void afficherDrone(int num){
+void afficherDrone(int num, int log_active, FILE *log_file){
     printf("\n\033[1;90m     ___  \n");
     printf("(\033[1;37mx\033[1;90m)--\\  \\--(\033[1;37mx\033[1;90m)\n");
     printf(" ⊥    \\\033[1;37mD%d\033[1;90m\\  ⊥\n", num);
@@ -24,8 +24,20 @@ void afficherDrone(int num){
     printf("      |\n");
     printf("     /|\\\n");
     printf("     \\ /\033[0m\n");
+    // LOG =============================================
+    if(log_active && log_file){
+        fprintf(log_file, "\n     ___  \n");
+        fprintf(log_file, "(x)--\\  \\--(x)\n");
+        fprintf(log_file, " ⊥    \\D%d\\  ⊥\n", num);
+        fprintf(log_file, "  (x)--\\  \\--(x)\n");
+        fprintf(log_file, "   ⊥   | °0°   ⊥ \n");
+        fprintf(log_file, "      |\n");
+        fprintf(log_file, "     /|\\\n");
+        fprintf(log_file, "     \\ /\n");
+    }
+    // LOG =============================================
 }
-void afficherDrone_charge(int num, int num2){
+void afficherDrone_charge(int num, int num2, int log_active, FILE *log_file){
     printf("\n\033[1;90m           ___  \n");
     printf("___   (\033[1;37mx\033[1;90m)--\\  \\--(\033[1;37mx\033[1;90m)\n");
     printf(" __ _  ⊥    \\\033[1;37m  \033[1;90m\\  ⊥\n");
@@ -36,6 +48,20 @@ void afficherDrone_charge(int num, int num2){
     printf("  ___ \033[1;33m |\033[1;90m\\\033[1;33mˉˉˉ\033[1;90m/\033[1;33mˉ|\n");
     printf("    \033[1;90m _\033[1;33m |  \033[1;37m   \033[1;33m |\n");
     printf("       |ˍˍˍˍˍˍ|\033[0m\n\n");
+    // LOG =============================================
+    if(log_active && log_file){
+        fprintf(log_file, "\n           ___  \n");
+        fprintf(log_file, "___   (x)--\\  \\--(x)\n");
+        fprintf(log_file, " __ _  ⊥    \\  \\  ⊥\n");
+        fprintf(log_file, "        (x)--\\  \\--(x)\n");
+        fprintf(log_file, "            ⊥     /°0°   ⊥ \n");
+        fprintf(log_file, "           /\n");
+        fprintf(log_file, "         /|\\\n");
+        fprintf(log_file, "  ___  |\\ˉˉˉ/ˉ|\n");
+        fprintf(log_file, "     _ |      |\n");
+        fprintf(log_file, "       |______|\n\n");
+    }
+    // LOG =============================================
 }
 // Fonction affichage des colis
 void afficherColis(int num){
@@ -44,7 +70,7 @@ void afficherColis(int num){
     printf("    | \033[1;37mZ%d\033[1;33m |\n", num);
     printf("    |ˍˍˍˍ|\033[0m\n");
 }
-void afficherColis_Cote(structure_drone* drone, int nb_colis) {
+void afficherColis_Cote(structure_drone* drone, int nb_colis, int log_active, FILE *log_file) {
     printf("   ");
     for (int i = 0; i < nb_colis; i++) {
         printf("\033[1;33m|ˉˉˉˉˉˉ| ");
@@ -62,6 +88,27 @@ void afficherColis_Cote(structure_drone* drone, int nb_colis) {
         printf("|ˍˍˍˍˍˍ| ");
     }
     printf("\033[0m\n");
+    // LOG =============================================
+    if(log_active && log_file){
+        fprintf(log_file,"   ");
+        for (int i = 0; i < nb_colis; i++) {
+            fprintf(log_file,"|ˉˉˉˉˉˉ| ");
+        }
+        fprintf(log_file,"\n");
+
+        fprintf(log_file,"   ");
+        for (int i = 0; i < nb_colis; i++) {
+            fprintf(log_file,"|  Z%d  | ", *drone->charge[i]);
+        }
+        fprintf(log_file,"\n");
+
+        fprintf(log_file,"   ");
+        for (int i = 0; i < nb_colis; i++) {
+            fprintf(log_file,"|______| ");
+        }
+        fprintf(log_file,"\n");
+    }
+    // LOG =============================================
 }
 
 void* affichage_livraison(void* argument) {
@@ -83,8 +130,22 @@ void* affichage_livraison(void* argument) {
                 }
                 printf("D%d (%s) : Attend son tour Z%d [", drone->numero, drone->ordonancement, zone);
                 for (int i = 0; i < drone->charge_actuelle; i++) {
+                    // LOG
+                    if(log_active && log_file){
+                        fprintf(log_file, "%d", *drone->charge[i]);
+                    }
                     printf("%d", *drone->charge[i]);
-                    if (i != drone->charge_actuelle - 1) printf("|");
+                    if (i != drone->charge_actuelle - 1){
+                        // LOG
+                        if(log_active && log_file){
+                            fprintf(log_file, "|");
+                        }
+                        printf("|");
+                    }
+                }
+                // LOG
+                if(log_active && log_file){
+                    fprintf(log_file, "]\n");
                 }
                 printf("]\n");
                 deja_affiche = 1;
@@ -99,8 +160,16 @@ void* affichage_livraison(void* argument) {
         }
         printf("D%d (%s) : Atterrissage Z%d [", drone->numero, drone->ordonancement, zone);
         for (int i = 0; i < drone->charge_actuelle; i++) {
+            // LOG :
+            if(log_active && log_file){
+                fprintf(log_file, "Z%d", *drone->charge[i]);
+            }
             printf("Z%d", *drone->charge[i]);
             if (i != drone->charge_actuelle - 1) printf("|");
+        }
+        // LOG
+        if(log_active && log_file){
+            fprintf(log_file, "]\n");
         }
         printf("]\n");
         sleep(2);
@@ -111,7 +180,7 @@ void* affichage_livraison(void* argument) {
             fprintf(log_file, "D%d (%s) : Colis livré en Z%d\n", drone->numero, drone->ordonancement, zone);
         }
         printf("D%d (%s) : Colis livré en Z%d\n", drone->numero, drone->ordonancement, zone);
-        mise_a_jour_charge(drone);
+        mise_a_jour_charge(drone, log_active, log_file);
 
         pthread_mutex_unlock(&mutex_zones[zone]);
 
@@ -129,8 +198,16 @@ void* affichage_livraison(void* argument) {
             }
             printf("D%d (%s) : Livraison vers Z%d [", drone->numero, drone->ordonancement, drone->destination.zone_destination);
             for (int i = 0; i < drone->charge_actuelle; i++) {
+                // LOG :
+                if(log_active && log_file){
+                    fprintf(log_file, "Z%d", *drone->charge[i]);
+                }
                 printf("Z%d", *drone->charge[i]);
                 if (i != drone->charge_actuelle - 1) printf("|");
+            }
+            // LOG :
+            if(log_active && log_file){
+                fprintf(log_file, "]\n");
             }
             printf("]\n");
         } else if (drone->charge_actuelle == 0){
@@ -173,8 +250,16 @@ void afficher_livraisons(int nbr_drones, structure_drone* drone_tab, int trajet_
         }
         printf("D%d (%s) : Livraison vers Z%d [", d->numero, d->ordonancement, z);
         for (int j = 0; j < d->charge_actuelle; j++) {
+            // LOG :
+            if(log_active && log_file){
+                fprintf(log_file, "Z%d", *d->charge[j]);
+            }
             printf("Z%d", *d->charge[j]);
             if (j != d->charge_actuelle - 1) printf("|");
+        }
+        // LOG :
+        if(log_active && log_file){
+            fprintf(log_file, "]\n");
         }
         printf("]\n");
     }

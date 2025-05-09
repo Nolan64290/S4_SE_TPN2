@@ -11,6 +11,13 @@
 #include <pthread.h>
 #include <ctype.h> 
 
+// Macro pour écrire les logs
+#define LOGF(cond, file, fmt, ...) \
+do { if (cond && file) fprintf(file, fmt, ##__VA_ARGS__); } while (0)
+
+// Define fichier de log
+#define LOG_FILE "log.txt"
+
 // Defines par défaut
 #define DEFAULT_ORD "fsf"
 #define DEFAULT_CAPACITE 3
@@ -21,8 +28,6 @@
 #define MAX_QUANTUM 10
 #define MAX_COLIS 50
 #define NBR_ZONES 6
-
-#define LOG_FILE "log.txt"
 
 extern pthread_mutex_t mutex_zones[NBR_ZONES];
 

@@ -1,0 +1,102 @@
+
+ =================================================
+ | Gestionnaire d'un systeme de drones autonomes |
+ =================================================
+
+
+=================================================
+ INITIALISATION :
+=================================================
+D1 : FCFS
+D2 : SJF
+D3 : FCFS
+Colis : | Z5 | Z5 | Z5 | Z4 | Z1 | Z2 |
+Charge max par drone : 3
+
+Drone D1 ira en zone Z5
+Drone D2 ira en zone Z1
+Drone D3 ira en zone Z5
+
+     ___  
+(x)--\  \--(x)
+ ⊥    \D1\  ⊥
+  (x)--\  \--(x)
+   ⊥   | °0°   ⊥ 
+      |
+     /|\
+     \ /
+   |ˉˉˉˉˉˉ| |ˉˉˉˉˉˉ| 
+   |  Z5  | |  Z4  | 
+   |______| |______| 
+
+DRONE D1 prêt, charge max = 3. ORD = FCFS
+
+     ___  
+(x)--\  \--(x)
+ ⊥    \D2\  ⊥
+  (x)--\  \--(x)
+   ⊥   | °0°   ⊥ 
+      |
+     /|\
+     \ /
+   |ˉˉˉˉˉˉ| |ˉˉˉˉˉˉ| 
+   |  Z5  | |  Z1  | 
+   |______| |______| 
+
+DRONE D2 prêt, charge max = 3. ORD = SJF
+
+     ___  
+(x)--\  \--(x)
+ ⊥    \D3\  ⊥
+  (x)--\  \--(x)
+   ⊥   | °0°   ⊥ 
+      |
+     /|\
+     \ /
+   |ˉˉˉˉˉˉ| |ˉˉˉˉˉˉ| 
+   |  Z5  | |  Z2  | 
+   |______| |______| 
+
+DRONE D3 prêt, charge max = 3. ORD = FCFS
+
+
+=================================================
+ LIVRAISON :
+=================================================
+           ___  
+___   (x)--\  \--(x)
+ __ _  ⊥    \  \  ⊥
+        (x)--\  \--(x)
+            ⊥     /°0°   ⊥ 
+           /
+         /|\
+  ___  |\ˉˉˉ/ˉ|
+     _ |      |
+       |______|
+
+D1 (FCFS) : Livraison vers Z5 [Z5Z4]
+D2 (SJF) : Livraison vers Z1 [Z5Z1]
+D3 (FCFS) : Livraison vers Z5 [Z5Z2]
+D1 (FCFS) : Atterrissage Z5 [Z5Z4]
+D3 (FCFS) : Attend son tour Z5 [5|2]
+D2 (SJF) : Atterrissage Z1 [Z5Z1]
+D1 (FCFS) : Colis livré en Z5
+D1 (FCFS) : Livraison vers Z4 [Z4]
+D2 (SJF) : Colis livré en Z1
+D2 (SJF) : Livraison vers Z5 [Z5]
+D3 (FCFS) : Atterrissage Z5 [Z5Z2]
+D1 (FCFS) : Atterrissage Z4 [Z4]
+D2 (SJF) : Attend son tour Z5 [5]
+D3 (FCFS) : Colis livré en Z5
+D3 (FCFS) : Livraison vers Z2 [Z2]
+D2 (SJF) : Atterrissage Z5 [Z5]
+D1 (FCFS) : Colis livré en Z4
+D1 (FCFS) : Retour à l'entrepôt []
+D3 (FCFS) : Atterrissage Z2 [Z2]
+D1 (FCFS) : tous les colis ont été livrés.
+D2 (SJF) : Colis livré en Z5
+D2 (SJF) : Retour à l'entrepôt []
+D3 (FCFS) : Colis livré en Z2
+D3 (FCFS) : Retour à l'entrepôt []
+D2 (SJF) : tous les colis ont été livrés.
+D3 (FCFS) : tous les colis ont été livrés.

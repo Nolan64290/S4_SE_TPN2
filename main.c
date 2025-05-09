@@ -34,22 +34,17 @@ int main(int argc, char *argv[]){
         log_file = fopen("log.txt", "w");
     }
 
+    LOGF(log_active, log_file, "\n =================================================\n | Gestionnaire d'un systeme de drones autonomes |\n =================================================\n\n");
     printf("\n\033[1;32m =================================================\n | Gestionnaire d'un systeme de drones autonomes |\n =================================================\033[0m\n\n");
     
-    // LOG =============================================
-    if(log_active && log_file){
-        fprintf(log_file, "\n=================================================\n INITIALISATION :\n=================================================\n");
-    }
-    // LOG =============================================
+    // [LOG]
+    LOGF(log_active, log_file, "\n=================================================\n INITIALISATION :\n=================================================\n");
     printf("\033[1;31m\n=================================================\n\033[1;37m INITIALISATION :\033[1;31m\n=================================================\033[0m\n");
     
     lancement(quantum, capacite, nbr_drones, entrepot, taille_entrepot, drone_tab, chaine_ordonancement, trajet_zones, log_active, log_file);
     
-    // LOG =============================================
-    if(log_active && log_file){
-        fprintf(log_file, "\n\n=================================================\n LIVRAISON :\n=================================================");
-    }
-    // LOG =============================================
+    // [LOG]
+    LOGF(log_active, log_file, "\n\n=================================================\n LIVRAISON :\n=================================================");
     printf("\033[1;31m\n\n=================================================\n\033[1;37m LIVRAISON :\033[1;31m\n=================================================\033[0m");
     afficherDroneCharge(0, 0, log_active, log_file);
     afficherLivraisons(nbr_drones, drone_tab, trajet_zones, log_active, log_file);

@@ -14,8 +14,8 @@ int main(int argc, char *argv[]){
     int nbr_drones = 3; // Valeur par défaut
     char* chaine_ordonancement = DEFAULT_ORD;
     //int entrepot[MAX_COLIS] = {0, 1, 2, 3, 4, 5};
-    int entrepot[MAX_COLIS] = {5, 1, 5, 4, 1, 2, 3, 2, 5, 4, 1};
-    int taille_entrepot = 11;
+    int entrepot[MAX_COLIS] = {5, 5, 5, 4, 1, 2, 3, 2};
+    int taille_entrepot = 8;
     int trajet_zones[6][6] = {
         {0, 1, 1, 1, 2, 3},
         {1, 0, 1, 2, 1, 2},

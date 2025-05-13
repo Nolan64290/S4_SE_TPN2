@@ -2,9 +2,34 @@
 
 // Round robin 
 void chargement(int entrepot[], int taille_entrepot, int quantum, int nbr_drones, structure_drone* drone_tab) {
-    int zone = 0;
-    int i = 0;
+    int index_colis = 0;
 
+    while (index_colis < taille_entrepot) {
+        int cpt = 0; // Compteur de colis chargés lors de cette boucle externe
+
+        for (int i = 0; i < nbr_drones && index_colis < taille_entrepot; i++) {
+            int qtm = 0;
+            while (qtm < quantum && drone_tab[i].charge_actuelle < drone_tab[i].capacite && index_colis < taille_entrepot) {
+                drone_tab[i].charge[drone_tab[i].charge_actuelle] = &entrepot[index_colis];
+                drone_tab[i].charge_actuelle++;
+                index_colis++;
+                qtm++;
+                cpt++;
+            }
+        }
+
+        // Aucun colis chargé => tous les drones sont pleins => éviter boucle infinie
+        if (cpt == 0) {
+            printf("Tous les drones sont pleins. Colis restants dans l'entrepôt.\n");
+            break;
+        }
+    }
+
+
+
+
+
+/*                
     while (zone < taille_entrepot) {
         int cpt_quantum = 0;
 
@@ -19,7 +44,7 @@ void chargement(int entrepot[], int taille_entrepot, int quantum, int nbr_drones
             }
         }
         i = (i + 1) % nbr_drones;
-    }
+    }*/
 }
 
 void calculerCouts(int trajet_zone[6][6], structure_drone* drone) {
@@ -146,7 +171,7 @@ void* gestionDrone(void* argument) {
 }
 
 //Lancement drone
-void lancement(int quantum, int capacite, int nbr_drones, int entrepot[], int taille_entrepot, structure_drone* drone_tab, char* chaine_ordonancement, int trajet_zone[6][6], int log_active, FILE *log_file){
+void lancement(int quantum, int capacite, int nbr_drones, int* entrepot, int* taille_entrepot, structure_drone* drone_tab, char* chaine_ordonancement, int trajet_zone[6][6], int log_active, FILE *log_file){
     pthread_t threads[nbr_drones];
     synchronisationhro_simple synchronisation;
     donnees_thread_drone contexte[nbr_drones];
@@ -182,12 +207,12 @@ void lancement(int quantum, int capacite, int nbr_drones, int entrepot[], int ta
     }
     // [LOG]
     LOGF(log_active, log_file, "Colis : |");
-    for(int i=0; i<taille_entrepot; i++){
+    for(int i=0; i<*taille_entrepot; i++){
         LOGF(log_active, log_file, " Z%d |", entrepot[i]);
     }    
     LOGF(log_active, log_file, "\n");
     printf("Colis : |");
-    for(int i=0; i<taille_entrepot; i++){
+    for(int i=0; i<*taille_entrepot; i++){
         printf(" Z%d |", entrepot[i]);
     }
     printf("\n");
@@ -196,7 +221,7 @@ void lancement(int quantum, int capacite, int nbr_drones, int entrepot[], int ta
     printf("Charge max par drone : %d\n\n", capacite);
 
     // Chargement des colis
-    chargement(entrepot, taille_entrepot, quantum, nbr_drones, drone_tab);
+    chargement(entrepot, *taille_entrepot, quantum, nbr_drones, drone_tab);
     selectionLivraison(trajet_zone, nbr_drones, drone_tab, log_active, log_file);
 
     for (int i = 0; i < nbr_drones; i++) {

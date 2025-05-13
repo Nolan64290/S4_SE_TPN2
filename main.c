@@ -14,8 +14,8 @@ int main(int argc, char *argv[]){
     int nbr_drones = 3; // Valeur par défaut
     char* chaine_ordonancement = DEFAULT_ORD;
     //int entrepot[MAX_COLIS] = {0, 1, 2, 3, 4, 5};
-    int entrepot[MAX_COLIS] = {5, 5, 5, 4, 1, 2, 3, 2};
-    int taille_entrepot = 6;
+    int entrepot[MAX_COLIS] = {5, 1, 5, 4, 1, 2, 3, 2, 5, 4, 1};
+    int taille_entrepot = 11;
     int trajet_zones[6][6] = {
         {0, 1, 1, 1, 2, 3},
         {1, 0, 1, 2, 1, 2},
@@ -41,7 +41,7 @@ int main(int argc, char *argv[]){
     LOGF(log_active, log_file, "\n=================================================\n INITIALISATION :\n=================================================\n");
     printf("\033[1;31m\n=================================================\n\033[1;37m INITIALISATION :\033[1;31m\n=================================================\033[0m\n");
     
-    lancement(quantum, capacite, nbr_drones, entrepot, taille_entrepot, drone_tab, chaine_ordonancement, trajet_zones, log_active, log_file);
+    lancement(quantum, capacite, nbr_drones, entrepot, &taille_entrepot, drone_tab, chaine_ordonancement, trajet_zones, log_active, log_file);
     
     // [LOG]
     LOGF(log_active, log_file, "\n\n=================================================\n LIVRAISON :\n=================================================");

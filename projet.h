@@ -95,7 +95,7 @@ int selectionDestinationSJF(structure_drone* drone);
 void selectionLivraison(int trajet_zone[6][6], int nbr_drones, structure_drone* drone_tab, int log_active, FILE *log_file);
 void miseAJourCharge(structure_drone* drone, int log_active, FILE *log_file);
 void* gestionDrone(void* argument);
-void lancement(int quantum, int capacite, int nbr_drones, int entrepot[], int taille_entrepot, structure_drone* drone_tab, char* chaine_ordonancement, int trajet_zone[6][6], int log_active, FILE *log_file);
+void lancement(int quantum, int capacite, int nbr_drones, int* entrepot, int* taille_entrepot, structure_drone* drone_tab, char* chaine_ordonancement, int trajet_zone[6][6], int log_active, FILE *log_file);
 void verifArguments(int argc, char *argv[], int* quantum, int* capacite, int* nbr_drones, char** chaine_ordonancement, int* entrepot, int* taille_entrepot, int *log);
 
 

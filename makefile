@@ -5,7 +5,7 @@ CC = gcc
 CFLAGS = -Wall
 
 # Nom de l'exécutable
-EXEC = exe
+EXEC = drone
 
 # Fichiers sources et objets
 SRCS = main.c fonctions.c affichage.c

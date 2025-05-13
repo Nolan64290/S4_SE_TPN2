@@ -33,13 +33,13 @@ ou
 - Faire un copie des logs du programme dans le fichier `log.txt` qui est réecrit à chaque nouvel appel avec l'option et qui est effacé par un `make clean`.
 
 **Valeurs par défaut et maximum :**
-|                     | DEFAUT      | MAXIMUM  |
-|---------------------|-------------|----------|
-| **Drone**           | 3           | 10       | 
-| **Ordonnancement**  | fsf         | /        | 
-| **Colis**           | 8 ()  | 50       | 
-| **Capacité**        | 3           | 10       | 
-| **Quantum**         | 1           | 10       |
+|                     | DEFAUT       | MAXIMUM  |
+|---------------------|--------------|----------|
+| **Drone**           | 3            | 10       | 
+| **Ordonnancement**  | fsf          | /        | 
+| **Colis**           | 8 (55541232) | 50       | 
+| **Capacité**        | 3            | 10       | 
+| **Quantum**         | 1            | 10       |
 
 
 ## **Principe du système**
